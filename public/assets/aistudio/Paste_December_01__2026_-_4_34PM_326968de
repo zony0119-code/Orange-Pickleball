@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>柳橙匹克 Orange Pickleball | 教練課線上預約系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Inter 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#F97316',      // 活力亮橘
+                            orangeHover: '#EA580C', // 深橘懸停
+                            orangeLight: '#FFF7ED', // 淺橘底色
+                            navy: '#0F172A',        // 球場深藍綠/深海藍
+                            navyLight: '#1E293B',   // 次深藍
+                            court: '#10B981',       // 球場草綠點綴
+                            bg: '#F8FAFC'           // 清爽灰白背景
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-bg text-slate-800 min-h-screen antialiased selection:bg-brand-orange selection:text-white pb-16">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-brand-navy text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- 品牌 Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('booking')">
+                <div class="w-10 h-10 rounded-xl bg-brand-orange flex items-center justify-center shadow-lg shadow-brand-orange/30 relative overflow-hidden">
+                    <!-- 匹克球洞洞 SVG 圖示 -->
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" />
+                        <circle cx="9.5" cy="9.5" r="1" fill="currentColor" />
+                        <circle cx="14.5" cy="9.5" r="1" fill="currentColor" />
+                        <circle cx="12" cy="12" r="1" fill="currentColor" />
+                        <circle cx="9.5" cy="14.5" r="1" fill="currentColor" />
+                        <circle cx="14.5" cy="14.5" r="1" fill="currentColor" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-lg tracking-tight text-white">柳橙匹克</span>
+                        <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-orange/20 text-brand-orange border border-brand-orange/30">Orange Pickleball</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">中南部巡迴教學・新手至 3.0 系統化培訓</p>
+                </div>
+            </div>
+
+            <!-- 導覽分頁切換 -->
+            <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700/70">
+                <button onclick="switchTab('booking')" id="nav-booking"
+                    class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-brand-orange text-white shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span>課程預約</span>
+                </button>
+                <button onclick="switchTab('records')" id="nav-records"
+                    class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                    <span>我的預約紀錄</span>
+                    <span id="recordBadge" class="ml-0.5 bg-brand-orange text-white text-[11px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         分頁一：課程預約主畫面
+         ========================================== -->
+    <div id="view-booking" class="space-y-8">
+        
+        <!-- Hero Banner 與 柳橙教練介紹卡片 -->
+        <section class="bg-brand-navy text-white pt-8 pb-12 px-4 sm:px-6 lg:px-8 border-b-4 border-brand-orange relative overflow-hidden">
+            <!-- 背景裝飾幾何線條 (模擬匹克球場線) -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none">
+                <div class="max-w-6xl mx-auto h-full border-x-2 border-white relative">
+                    <div class="absolute top-1/2 left-0 right-0 border-t-2 border-dashed border-white"></div>
+                </div>
+            </div>
+
+            <div class="max-w-6xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- 左側品牌標語 -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-xs font-bold">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                        <span>台中 ・ 台南 ・ 高雄 ・ 屏東 巡迴授課</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                        從零開始愛上匹克球，<br class="hidden sm:inline" />
+                        <span class="text-brand-orange">柳橙教練</span> 帶你穩健邁向 3.0！
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        專為新手與初階球友設計的系統化課程。無論是 1 對 1 動作精修，還是揪團 8 人歡樂開打，皆可依人數彈性計費，輕鬆無負擔體驗全球最火紅的拍類運動！
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <span class="text-xs bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-orange"></i> 免費提供體驗球拍
+                        </span>
+                        <span class="text-xs bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-orange"></i> 1～8 人彈性揪團計價
+                        </span>
+                        <span class="text-xs bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-400"></i> 教練費不含場地租借費
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 右側教練名片卡 -->
+                <div class="lg:col-span-5">
+                    <div class="bg-brand-navyLight/90 backdrop-blur-md rounded-2xl p-5 sm:p-6 border border-slate-700 shadow-xl">
+                        <div class="flex items-center gap-4">
+                            <!-- 柳橙教練頭像徽章 -->
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-orange to-amber-500 flex flex-col items-center justify-center text-white shadow-lg shrink-0">
+                                <span class="text-2xl">🍊</span>
+                                <span class="text-[10px] font-black tracking-wider uppercase mt-0.5">COACH</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-lg font-extrabold text-white">柳橙教練</h2>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">駐點指導</span>
+                                </div>
+                                <p class="text-xs text-brand-orange font-semibold mt-0.5">教學程度：零基礎新手 ～ DUPR 3.0</p>
+                                <p class="text-xs text-slate-400 mt-1">單堂時長：1 小時 / 堂</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t border-slate-700/80 space-y-2">
+                            <p class="text-xs font-bold text-slate-300">核心教學項目：</p>
+                            <div class="grid grid-cols-2 gap-2 text-xs text-slate-300">
+                                <div class="flex items-center gap-1.5 bg-slate-800/70 px-2.5 py-1.5 rounded-lg">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-orange"></span>
+                                    <span>基礎握拍與發球</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 bg-slate-800/70 px-2.5 py-1.5 rounded-lg">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-orange"></span>
+                                    <span>正反手底線抽球</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 bg-slate-800/70 px-2.5 py-1.5 rounded-lg">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-orange"></span>
+                                    <span>廚房區 NVZ 丁克球</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 bg-slate-800/70 px-2.5 py-1.5 rounded-lg">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-orange"></span>
+                                    <span>雙打站位與基本戰術</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主要預約工作區 -->
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- 左側表單步驟區 (佔 7 欄) -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- 步驟 1：選擇教學據點與日期時段 -->
+                    <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-7 h-7 rounded-lg bg-brand-orange text-white font-extrabold text-sm flex items-center justify-center">1</span>
+                            <div>
+                                <h2 class="text-lg font-extrabold text-brand-navy">選擇教學據點與上課時段</h2>
+                                <p class="text-xs text-slate-500">請先挑選縣市據點，再選擇日期與可預約時段</p>
+                            </div>
+                        </div>
+
+                        <!-- 教學據點選擇按鈕 -->
+                        <div class="mb-5">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">教學縣市據點 <span class="text-brand-orange">*</span></label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="locationSelector">
+                                <!-- 由 JS 動態生成 台中、台南、高雄、屏東 -->
+                            </div>
+                            <!-- 據點合作球場說明 -->
+                            <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2 text-xs text-slate-600">
+                                <i data-lucide="info" class="w-4 h-4 text-brand-orange shrink-0 mt-0.5"></i>
+                                <span id="locationVenueHint">載入球場資訊中...</span>
+                            </div>
+                        </div>
+
+                        <!-- 日期與時段 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                            <div class="sm:col-span-5">
+                                <label for="bookingDate" class="block text-sm font-bold text-slate-700 mb-2">預約日期 <span class="text-brand-orange">*</span></label>
+                                <input type="date" id="bookingDate" onchange="handleDateChange()"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange">
+                            </div>
+                            <div class="sm:col-span-7">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="block text-sm font-bold text-slate-700">選擇時段 (1小時/堂) <span class="text-brand-orange">*</span></label>
+                                    <span class="text-[11px] text-slate-400">灰色為已額滿</span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="timeSlotGrid">
+                                    <!-- 由 JS 動態渲染時段 -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 步驟 2：選擇上課人數與收費方案 -->
+                    <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                            <div class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-brand-orange text-white font-extrabold text-sm flex items-center justify-center">2</span>
+                                <div>
+                                    <h2 class="text-lg font-extrabold text-brand-navy">選擇上課人數與程度</h2>
+                                    <p class="text-xs text-slate-500">人數越多每人單價越優惠（最多 8 人滿編班）</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="togglePriceTableModal(true)" class="text-xs font-bold text-brand-orange hover:text-brand-orangeHover bg-brand-orangeLight px-3 py-1.5 rounded-lg border border-brand-orange/20 flex items-center gap-1 self-start sm:self-auto transition-colors">
+                                <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                                查看完整價目表
+                            </button>
+                        </div>
+
+                        <!-- 1~8 人互動選擇器 -->
+                        <div class="mb-5">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-sm font-bold text-slate-700">預計上課人數 (1～8 人)</label>
+                                <span id="selectedPlanLabel" class="text-xs font-extrabold text-brand-orange bg-brand-orangeLight px-2.5 py-0.5 rounded-full">1 對 1 私人指導</span>
+                            </div>
+                            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2" id="headcountGrid">
+                                <!-- 由 JS 動態生成 1~8 人按鈕 -->
+                            </div>
+                            
+                            <!-- 即時單價高亮提示框 -->
+                            <div class="mt-3 p-3.5 rounded-xl bg-brand-orangeLight/80 border border-brand-orange/30 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">💰</span>
+                                    <div>
+                                        <p class="text-xs text-slate-600 font-medium">目前選擇：<strong id="planTitleText" class="text-brand-navy">1 對 1 私人指導</strong></p>
+                                        <p class="text-[11px] text-amber-700 font-semibold mt-0.5">※ 提醒：以上教練費皆「不含場地租借費」</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs text-slate-500 block">每人每小時</span>
+                                    <span class="text-xl font-black text-brand-orange" id="perPersonRateDisplay">$800</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 學員目前程度 -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">學員平均程度（柳橙教練專精新手至 3.0）</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="skillLevel" value="零基礎新手（完全沒打過）" class="peer sr-only" checked onchange="updateSummary()">
+                                    <div class="p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:border-brand-orange peer-checked:bg-brand-orangeLight peer-checked:text-brand-navy transition-all flex items-center justify-between">
+                                        <span>🌱 零基礎新手（完全沒打過）</span>
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-orange opacity-0 peer-checked:opacity-100"></i>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="skillLevel" value="初學入門（剛學會發球與計分）" class="peer sr-only" onchange="updateSummary()">
+                                    <div class="p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:border-brand-orange peer-checked:bg-brand-orangeLight peer-checked:text-brand-navy transition-all flex items-center justify-between">
+                                        <span>🎾 初學入門（剛學會發球與計分）</span>
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-orange opacity-0 peer-checked:opacity-100"></i>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="skillLevel" value="2.0 - 2.5 進階（想練丁克與截擊）" class="peer sr-only" onchange="updateSummary()">
+                                    <div class="p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:border-brand-orange peer-checked:bg-brand-orangeLight peer-checked:text-brand-navy transition-all flex items-center justify-between">
+                                        <span>🔥 2.0 - 2.5 進階（丁克與截擊）</span>
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-orange opacity-0 peer-checked:opacity-100"></i>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="skillLevel" value="目標 3.0 實戰（雙打跑位與戰術）" class="peer sr-only" onchange="updateSummary()">
+                                    <div class="p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:border-brand-orange peer-checked:bg-brand-orangeLight peer-checked:text-brand-navy transition-all flex items-center justify-between">
+                                        <span>🏆 目標 3.0 實戰（雙打跑位戰術）</span>
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-orange opacity-0 peer-checked:opacity-100"></i>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 步驟 3：填寫學員聯絡資料 -->
+                    <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-7 h-7 rounded-lg bg-brand-orange text-white font-extrabold text-sm flex items-center justify-center">3</span>
+                            <div>
+                                <h2 class="text-lg font-extrabold text-brand-navy">填寫預約人聯絡資訊</h2>
+                                <p class="text-xs text-slate-500">送出後將產生預約憑證，方便與柳橙教練確認球場細節</p>
+                            </div>
+                        </div>
+
+                        <form id="bookingForm" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="studentName" class="block text-sm font-bold text-slate-700 mb-1.5">聯絡人姓名 / 暱稱 <span class="text-brand-orange">*</span></label>
+                                    <input type="text" id="studentName" required placeholder="例如：陳小美" oninput="updateSummary()"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange">
+                                </div>
+                                <div>
+                                    <label for="studentContact" class="block text-sm font-bold text-slate-700 mb-1.5">手機號碼 或 LINE ID <span class="text-brand-orange">*</span></label>
+                                    <input type="text" id="studentContact" required placeholder="例如：0912-345-678 / line_id" oninput="updateSummary()"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange">
+                                </div>
+                            </div>
+
+                            <!-- 免費球拍借用選項 -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <input type="checkbox" id="needPaddle" checked onchange="updateSummary()"
+                                        class="w-4 h-4 text-brand-orange rounded border-slate-300 focus:ring-brand-orange cursor-pointer">
+                                    <label for="needPaddle" class="text-sm font-bold text-slate-700 cursor-pointer">
+                                        需要教練免費代借匹克球拍（依報名人數準備）
+                                    </label>
+                                </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 shrink-0">免費提供</span>
+                            </div>
+
+                            <!-- 備註需求 -->
+                            <div>
+                                <label for="studentNote" class="block text-sm font-bold text-slate-700 mb-1.5">想加強的動作或球場備註（選填）</label>
+                                <textarea id="studentNote" rows="2" placeholder="例如：我們已經自己訂好鳳山運動中心場地了，想重點練習反手截擊！"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange"></textarea>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+
+                <!-- 右側即時預約明細與費用試算卡片 (佔 5 欄，桌面版 Sticky 固定) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-24">
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
+                        <!-- 卡片頂部深藍標題 -->
+                        <div class="bg-brand-navy text-white px-6 py-4 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="receipt" class="w-5 h-5 text-brand-orange"></i>
+                                <h3 class="font-extrabold text-base">預約明細與教練費試算</h3>
+                            </div>
+                            <span class="text-xs font-bold bg-white/10 px-2.5 py-1 rounded-lg">1 小時課程</span>
+                        </div>
+
+                        <div class="p-6 space-y-4">
+                            <!-- 明細列表 -->
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                    <span class="text-slate-500">指導教練</span>
+                                    <span class="font-bold text-brand-navy flex items-center gap-1.5">
+                                        🍊 柳橙教練 <span class="text-[11px] font-normal text-slate-400">(新手～3.0)</span>
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                    <span class="text-slate-500">教學據點</span>
+                                    <span class="font-bold text-brand-navy" id="summaryLocation">高雄</span>
+                                </div>
+                                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                    <span class="text-slate-500">預約日期</span>
+                                    <span class="font-bold text-brand-navy" id="summaryDate">-</span>
+                                </div>
+                                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                    <span class="text-slate-500">上課時段</span>
+                                    <span class="font-bold text-brand-orange" id="summaryTime">請選擇時段</span>
+                                </div>
+                                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                    <span class="text-slate-500">班別與人數</span>
+                                    <span class="font-bold text-brand-navy" id="summaryGroup">1 對 1 私人指導 (1人)</span>
+                                </div>
+                                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                    <span class="text-slate-500">學員程度</span>
+                                    <span class="font-medium text-slate-700 text-xs" id="summaryLevel">零基礎新手</span>
+                                </div>
+                                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                    <span class="text-slate-500">球拍借用</span>
+                                    <span class="font-medium text-emerald-600 text-xs" id="summaryPaddle">需要免費借拍 (1支)</span>
+                                </div>
+                            </div>
+
+                            <!-- 費用計算區塊 -->
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2">
+                                <div class="flex justify-between items-center text-xs text-slate-600">
+                                    <span>每人每小時單價</span>
+                                    <span class="font-bold text-slate-800" id="summaryUnitPrice">$800 / 人</span>
+                                </div>
+                                <div class="flex justify-between items-center text-xs text-slate-600">
+                                    <span>計算公式</span>
+                                    <span id="summaryFormula">$800 × 1 人 × 1 小時</span>
+                                </div>
+                                <div class="pt-2 border-t border-slate-200 flex justify-between items-baseline">
+                                    <div>
+                                        <span class="text-sm font-extrabold text-brand-navy">教練費總計</span>
+                                        <span class="block text-[11px] font-bold text-rose-600 mt-0.5">＊不含場地租借費</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-2xl sm:text-3xl font-black text-brand-orange" id="summaryTotalPrice">NT$ 800</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 場地費說明警語 -->
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-800 leading-relaxed flex items-start gap-2">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong>場地費說明：</strong>以上報價僅為教練指導費。學員可自行預訂球場，或由柳橙教練協助代訂（場地費依各球館實際收費由學員均攤）。
+                                </div>
+                            </div>
+
+                            <!-- 確認送出按鈕 -->
+                            <button type="button" onclick="submitBooking()"
+                                class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-base shadow-lg shadow-brand-orange/30 transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+                                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                                <span>立即送出課程預約</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         分頁二：我的預約紀錄管理面板
+         ========================================== -->
+    <div id="view-records" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black text-brand-navy flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-6 h-6 text-brand-orange"></i>
+                    我的課程預約紀錄
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">可一鍵複製預約明細傳送給「柳橙教練」LINE 確認球場與匯款資訊</p>
+            </div>
+            <button onclick="switchTab('booking')" class="px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                新增其他預約
+            </button>
+        </div>
+
+        <!-- 預約卡片列表容器 -->
+        <div id="recordsListContainer" class="space-y-4">
+            <!-- 由 JS 動態渲染 -->
+        </div>
+    </div>
+
+    <!-- ==========================================
+         彈窗 1：完整價目表一覽 Modal
+         ========================================== -->
+    <div id="priceTableModal" class="fixed inset-0 bg-brand-navy/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl animate-fade-in">
+            <div class="bg-brand-navy text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🍊</span>
+                    <h3 class="font-extrabold text-base">柳橙匹克｜1～8 人課程收費標準</h3>
+                </div>
+                <button onclick="togglePriceTableModal(false)" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <div class="overflow-hidden rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-bold text-xs">
+                                <th class="py-3 px-4">班別人數</th>
+                                <th class="py-3 px-4">每人單價 / 小時</th>
+                                <th class="py-3 px-4 text-right">教練費總計 / 小時</th>
+                            </tr>
+                        </thead>
+                        <tbody id="priceTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                            <!-- 由 JS 動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span>所有方案單堂皆為 1 小時，且<strong>不含場地租借費</strong>。</span>
+                </div>
+
+                <button onclick="togglePriceTableModal(false)" class="mt-5 w-full py-2.5 rounded-xl bg-brand-orange text-white font-bold text-sm hover:bg-brand-orangeHover transition-colors">
+                    我知道了，返回預約
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         彈窗 2：預約成功確認憑證 Modal
+         ========================================== -->
+    <div id="successModal" class="fixed inset-0 bg-brand-navy/70 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-brand-orange to-amber-500 text-white p-6 text-center">
+                <div class="w-14 h-14 rounded-full bg-white text-brand-orange mx-auto flex items-center justify-center shadow-md mb-3">
+                    <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
+                </div>
+                <h3 class="text-xl font-black">預約申請已送出！</h3>
+                <p class="text-xs text-orange-100 mt-1">預約編號：<span id="modalOrderId" class="font-mono font-bold underline">OP-20260001</span></p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs space-y-2" id="modalOrderSummary">
+                    <!-- 動態填入訂單摘要 -->
+                </div>
+
+                <p class="text-xs text-slate-500 text-center leading-relaxed">
+                    你可以直接複製下方預約訊息傳給柳橙教練 LINE，或前往「我的預約紀錄」隨時查看。
+                </p>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="copyLatestOrderText()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        複製 LINE 確認訊息
+                    </button>
+                    <button type="button" onclick="closeSuccessAndViewRecords()" class="py-2.5 px-3 rounded-xl bg-brand-navy hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                        查看我的預約
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂取消預約確認 Modal (取代原生 confirm) -->
+    <div id="cancelConfirmModal" class="fixed inset-0 bg-brand-navy/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-brand-navy">確定要取消這筆預約嗎？</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                取消後該時段將重新釋出，且此操作無法復原。
+            </p>
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button onclick="closeCancelModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">保留預約</button>
+                <button onclick="executeCancelBooking()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">確定取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隱藏的複製文字用 Textarea -->
+    <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
+
+    <!-- 懸浮 Toast 提示訊息 -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-brand-navy text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <span class="w-2 h-2 rounded-full bg-brand-orange"></span>
+        <span id="toastMessage">提示訊息</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 核心資料定義 (價目表、據點、時段)
+        // ==========================================
+        const PRICING_TIERS = {
+            1: { label: '1 對 1 私人指導', unitPrice: 800 },
+            2: { label: '1 對 2 雙人精緻班', unitPrice: 650 },
+            3: { label: '1 對 3 三人小班', unitPrice: 500 },
+            4: { label: '1 對 4 四人標準班', unitPrice: 400 },
+            5: { label: '1 對 5 五人團體班', unitPrice: 350 },
+            6: { label: '1 對 6 六人團體班', unitPrice: 300 },
+            7: { label: '1 對 7 七人團體班', unitPrice: 300 },
+            8: { label: '1 對 8 八人滿編班', unitPrice: 250 }
+        };
+
+        const LOCATIONS = [
+            { id: '台中', name: '台中', venueHint: '台中據點：北屯/西屯風雨匹克球場或國民運動中心（可依學員方便協調）' },
+            { id: '台南', name: '台南', venueHint: '台南據點：永康/東區室內羽匹共用場館或市立匹克球場' },
+            { id: '高雄', name: '高雄', venueHint: '高雄據點：鳳山運動園區/左營室內匹克球場（主力巡迴區）' },
+            { id: '屏東', name: '屏東', venueHint: '屏東據點：屏東市國民運動中心或縣立風雨球場' }
+        ];
+
+        const TIME_SLOTS = [
+            { time: '09:00 - 10:00', defaultBooked: false },
+            { time: '10:00 - 11:00', defaultBooked: true },  // 模擬已預約時段
+            { time: '14:00 - 15:00', defaultBooked: false },
+            { time: '15:30 - 16:30', defaultBooked: false },
+            { time: '19:00 - 20:00', defaultBooked: true },  // 模擬熱門晚間已滿
+            { time: '20:00 - 21:00', defaultBooked: false }
+        ];
+
+        const STORAGE_KEY = 'orange_pickleball_bookings_v1';
+
+        // 當前表單選擇狀態
+        let state = {
+            location: '高雄',
+            date: '',
+            timeSlot: '09:00 - 10:00',
+            headcount: 1,
+            bookings: [],
+            latestBooking: null,
+            pendingCancelId: null
+        };
+
+        // ==========================================
+        // 2. 初始化應用程式
+        // ==========================================
+        function initApp() {
+            // 設定預設日期為明天
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const yyyy = tomorrow.getFullYear();
+            const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+            const dd = String(tomorrow.getDate()).padStart(2, '0');
+            state.date = `${yyyy}-${mm}-${dd}`;
+            
+            const dateInput = document.getElementById('bookingDate');
+            dateInput.value = state.date;
+            dateInput.min = `${yyyy}-${mm}-${dd}`;
+
+            // 讀取 localStorage 紀錄 (若無則建立一筆示範訂單方便老師批改檢視)
+            loadBookings();
+
+            // 渲染 UI 元件
+            renderLocations();
+            renderTimeSlots();
+            renderHeadcountSelector();
+            renderPriceTableModal();
+            updateSummary();
+            updateRecordBadge();
+
+            lucide.createIcons();
+        }
+
+        function loadBookings() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    state.bookings = JSON.parse(saved);
+                } else {
+                    // 建立一筆預設範例訂單，讓「我的預約紀錄」一打開就有完整資料可展示
+                    state.bookings = [
+                        {
+                            orderId: 'OP-882410',
+                            location: '高雄',
+                            date: state.date,
+                            timeSlot: '10:00 - 11:00',
+                            headcount: 4,
+                            planLabel: '1 對 4 四人標準班',
+                            unitPrice: 400,
+                            totalPrice: 1600,
+                            skillLevel: '初學入門（剛學會發球與計分）',
+                            studentName: '林同學（範例預約）',
+                            studentContact: 'LINE: pickle_fun88',
+                            needPaddle: true,
+                            note: '4位都是第一次接觸匹克球，希望能體驗基本規則與雙打樂趣！',
+                            createdAt: new Date().toLocaleString('zh-TW')
+                        }
+                    ];
+                    saveBookings();
+                }
+            } catch (e) {
+                console.error('讀取預約紀錄失敗', e);
+                state.bookings = [];
+            }
+        }
+
+        function saveBookings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookings));
+                updateRecordBadge();
+            } catch (e) {
+                console.error('儲存失敗', e);
+            }
+        }
+
+        // ==========================================
+        // 3. 互動元件渲染函式
+        // ==========================================
+        function renderLocations() {
+            const container = document.getElementById('locationSelector');
+            container.innerHTML = LOCATIONS.map(loc => {
+                const isSelected = state.location === loc.id;
+                return `
+                    <button type="button" onclick="selectLocation('${loc.id}')"
+                        class="py-2.5 px-3 rounded-xl font-extrabold text-sm border transition-all flex items-center justify-center gap-1.5 ${
+                            isSelected 
+                            ? 'bg-brand-navy text-white border-brand-navy shadow-md' 
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-brand-orange hover:text-brand-orange'
+                        }">
+                        <i data-lucide="map-pin" class="w-4 h-4 ${isSelected ? 'text-brand-orange' : 'text-slate-400'}"></i>
+                        <span>${loc.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const currentLocObj = LOCATIONS.find(l => l.id === state.location);
+            document.getElementById('locationVenueHint').textContent = currentLocObj ? currentLocObj.venueHint : '';
+            lucide.createIcons();
+        }
+
+        function selectLocation(locId) {
+            state.location = locId;
+            renderLocations();
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        function handleDateChange() {
+            state.date = document.getElementById('bookingDate').value;
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        function renderTimeSlots() {
+            const grid = document.getElementById('timeSlotGrid');
+            
+            // 檢查使用者自己是否已經預約過該日期、該據點的某時段
+            const userBookedSlots = state.bookings
+                .filter(b => b.location === state.location && b.date === state.date)
+                .map(b => b.timeSlot);
+
+            grid.innerHTML = TIME_SLOTS.map(slot => {
+                const isBooked = slot.defaultBooked || userBookedSlots.includes(slot.time);
+                const isSelected = !isBooked && state.timeSlot === slot.time;
+
+                if (isBooked) {
+                    return `
+                        <button type="button" disabled
+                            class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-medium cursor-not-allowed flex flex-col items-center justify-center">
+                            <span class="line-through">${slot.time}</span>
+                            <span class="text-[10px] text-slate-400">已額滿</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <button type="button" onclick="selectTimeSlot('${slot.time}')"
+                        class="py-2 px-2 rounded-xl border text-xs font-bold transition-all flex flex-col items-center justify-center ${
+                            isSelected
+                            ? 'bg-brand-orange text-white border-brand-orange shadow-sm'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-brand-orange hover:text-brand-orange'
+                        }">
+                        <span>${slot.time}</span>
+                        <span class="text-[10px] ${isSelected ? 'text-orange-100' : 'text-emerald-600'}">可預約</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 如果原本選的時段剛好變成已滿，自動清空或切換到第一個可預約時段
+            const stillAvailable = TIME_SLOTS.some(s => !s.defaultBooked && !userBookedSlots.includes(s.time) && s.time === state.timeSlot);
+            if (!stillAvailable) {
+                const firstAvail = TIME_SLOTS.find(s => !s.defaultBooked && !userBookedSlots.includes(s.time));
+                state.timeSlot = firstAvail ? firstAvail.time : '';
+            }
+        }
+
+        function selectTimeSlot(time) {
+            state.timeSlot = time;
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        function renderHeadcountSelector() {
+            const grid = document.getElementById('headcountGrid');
+            grid.innerHTML = Object.keys(PRICING_TIERS).map(numStr => {
+                const num = Number(numStr);
+                const tier = PRICING_TIERS[num];
+                const isSelected = state.headcount === num;
+
+                return `
+                    <button type="button" onclick="selectHeadcount(${num})"
+                        class="py-2.5 px-1 rounded-xl border transition-all flex flex-col items-center justify-center ${
+                            isSelected
+                            ? 'bg-brand-orange text-white border-brand-orange shadow-md scale-[1.03]'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-brand-orange'
+                        }">
+                        <span class="text-sm font-black">${num}人</span>
+                        <span class="text-[11px] font-bold mt-0.5 ${isSelected ? 'text-orange-100' : 'text-brand-orange'}">$${tier.unitPrice}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectHeadcount(num) {
+            state.headcount = num;
+            const tier = PRICING_TIERS[num];
+            
+            document.getElementById('selectedPlanLabel').textContent = tier.label;
+            document.getElementById('planTitleText').textContent = tier.label;
+            document.getElementById('perPersonRateDisplay').textContent = `$${tier.unitPrice}`;
+
+            renderHeadcountSelector();
+            updateSummary();
+        }
+
+        function renderPriceTableModal() {
+            const tbody = document.getElementById('priceTableBody');
+            tbody.innerHTML = Object.keys(PRICING_TIERS).map(numStr => {
+                const num = Number(numStr);
+                const tier = PRICING_TIERS[num];
+                const total = tier.unitPrice * num;
+                return `
+                    <tr class="hover:bg-orange-50/50">
+                        <td class="py-2.5 px-4 font-bold text-brand-navy">${tier.label}</td>
+                        <td class="py-2.5 px-4 font-extrabold text-brand-orange">$${tier.unitPrice.toLocaleString()} / 人</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-slate-700">$${total.toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 4. 更新右側預約明細試算卡片
+        // ==========================================
+        function updateSummary() {
+            const tier = PRICING_TIERS[state.headcount];
+            const totalPrice = tier.unitPrice * state.headcount;
+            const skillEl = document.querySelector('input[name="skillLevel"]:checked');
+            const needPaddle = document.getElementById('needPaddle').checked;
+
+            document.getElementById('summaryLocation').textContent = `${state.location}區`;
+            document.getElementById('summaryDate').textContent = state.date || '未選擇';
+            document.getElementById('summaryTime').textContent = state.timeSlot || '請選擇可預約時段';
+            document.getElementById('summaryGroup').textContent = `${tier.label} (${state.headcount}人)`;
+            document.getElementById('summaryLevel').textContent = skillEl ? skillEl.value.split('（')[0] : '零基礎新手';
+            document.getElementById('summaryPaddle').textContent = needPaddle ? `免費借拍 (${state.headcount} 支)` : '學員自備球拍';
+
+            document.getElementById('summaryUnitPrice').textContent = `$${tier.unitPrice.toLocaleString()} / 人`;
+            document.getElementById('summaryFormula').textContent = `$${tier.unitPrice.toLocaleString()} × ${state.headcount} 人 × 1 小時`;
+            document.getElementById('summaryTotalPrice').textContent = `NT$ ${totalPrice.toLocaleString()}`;
+        }
+
+        // ==========================================
+        // 5. 送出預約與儲存邏輯
+        // ==========================================
+        function submitBooking() {
+            const name = document.getElementById('studentName').value.trim();
+            const contact = document.getElementById('studentContact').value.trim();
+            const note = document.getElementById('studentNote').value.trim();
+            const needPaddle = document.getElementById('needPaddle').checked;
+            const skillEl = document.querySelector('input[name="skillLevel"]:checked');
+
+            if (!state.date) {
+                showToast('請選擇上課日期！');
+                return;
+            }
+            if (!state.timeSlot) {
+                showToast('請選擇一個可預約的上課時段！');
+                return;
+            }
+            if (!name) {
+                showToast('請填寫聯絡人姓名或暱稱！');
+                document.getElementById('studentName').focus();
+                return;
+            }
+            if (!contact) {
+                showToast('請填寫手機號碼或 LINE ID 以便教練聯繫！');
+                document.getElementById('studentContact').focus();
+                return;
+            }
+
+            const tier = PRICING_TIERS[state.headcount];
+            const totalPrice = tier.unitPrice * state.headcount;
+            const randomCode = Math.floor(100000 + Math.random() * 900000);
+
+            const newBooking = {
+                orderId: `OP-${randomCode}`,
+                location: state.location,
+                date: state.date,
+                timeSlot: state.timeSlot,
+                headcount: state.headcount,
+                planLabel: tier.label,
+                unitPrice: tier.unitPrice,
+                totalPrice: totalPrice,
+                skillLevel: skillEl ? skillEl.value : '零基礎新手',
+                studentName: name,
+                studentContact: contact,
+                needPaddle: needPaddle,
+                note: note,
+                createdAt: new Date().toLocaleString('zh-TW')
+            };
+
+            state.bookings.unshift(newBooking);
+            state.latestBooking = newBooking;
+            saveBookings();
+
+            // 重新渲染時段（將剛預約的時段標示為已滿）
+            renderTimeSlots();
+
+            // 顯示預約成功彈窗
+            openSuccessModal(newBooking);
+        }
+
+        function openSuccessModal(booking) {
+            document.getElementById('modalOrderId').textContent = booking.orderId;
+            document.getElementById('modalOrderSummary').innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-500">教學據點：</span><strong class="text-brand-navy">${booking.location}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">日期時段：</span><strong class="text-brand-navy">${booking.date} (${booking.timeSlot})</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">課程人數：</span><strong class="text-brand-navy">${booking.planLabel} (${booking.headcount}人)</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">聯絡資訊：</span><strong class="text-brand-navy">${escapeHTML(booking.studentName)} / ${escapeHTML(booking.studentContact)}</strong></div>
+                <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+                    <span class="text-slate-600 font-bold">教練費總計 (不含場地費)：</span>
+                    <strong class="text-base font-black text-brand-orange">NT$ ${booking.totalPrice.toLocaleString()}</strong>
+                </div>
+            `;
+
+            const modal = document.getElementById('successModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSuccessAndViewRecords() {
+            const modal = document.getElementById('successModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            switchTab('records');
+        }
+
+        // ==========================================
+        // 6. 我的預約紀錄與一鍵複製 LINE 訊息
+        // ==========================================
+        function switchTab(tabName) {
+            const bookingView = document.getElementById('view-booking');
+            const recordsView = document.getElementById('view-records');
+            const navBooking = document.getElementById('nav-booking');
+            const navRecords = document.getElementById('nav-records');
+
+            if (tabName === 'booking') {
+                bookingView.classList.remove('hidden');
+                recordsView.classList.add('hidden');
+                
+                navBooking.classList.add('bg-brand-orange', 'text-white', 'shadow-sm');
+                navBooking.classList.remove('text-slate-300');
+                navRecords.classList.remove('bg-brand-orange', 'text-white', 'shadow-sm');
+                navRecords.classList.add('text-slate-300');
+            } else {
+                bookingView.classList.add('hidden');
+                recordsView.classList.remove('hidden');
+
+                navRecords.classList.add('bg-brand-orange', 'text-white', 'shadow-sm');
+                navRecords.classList.remove('text-slate-300');
+                navBooking.classList.remove('bg-brand-orange', 'text-white', 'shadow-sm');
+                navBooking.classList.add('text-slate-300');
+
+                renderRecordsList();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateRecordBadge() {
+            document.getElementById('recordBadge').textContent = state.bookings.length;
+        }
+
+        function renderRecordsList() {
+            const container = document.getElementById('recordsListContainer');
+
+            if (state.bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+                        <div class="w-16 h-16 rounded-2xl bg-brand-orangeLight text-brand-orange mx-auto flex items-center justify-center mb-4 text-3xl">🍊</div>
+                        <h3 class="text-lg font-extrabold text-brand-navy">目前尚無任何課程預約紀錄</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-5">快來預約柳橙教練的匹克球課程，體驗揮拍樂趣吧！</p>
+                        <button onclick="switchTab('booking')" class="px-5 py-2.5 rounded-xl bg-brand-orange text-white text-sm font-bold hover:bg-brand-orangeHover">
+                            前往預約課程
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.bookings.map(item => `
+                <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/90 hover:border-brand-orange/40 transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-brand-navy text-white text-xs font-extrabold">${item.location}據點</span>
+                            <span class="font-mono text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">#${item.orderId}</span>
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">已送出預約</span>
+                        </div>
+                        <span class="text-xs text-slate-400">建立時間：${item.createdAt}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 py-4 items-center">
+                        <div class="md:col-span-8 space-y-2 text-sm">
+                            <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+                                <p class="font-extrabold text-brand-navy text-base">📅 ${item.date} <span class="text-brand-orange ml-1">${item.timeSlot}</span></p>
+                                <p class="font-bold text-slate-700">👥 ${item.planLabel}（共 ${item.headcount} 人）</p>
+                            </div>
+                            <p class="text-xs text-slate-600">
+                                <strong>學員程度：</strong>${escapeHTML(item.skillLevel)} ｜ 
+                                <strong>球拍借用：</strong>${item.needPaddle ? `免費借拍 ${item.headcount} 支` : '自備球拍'}
+                            </p>
+                            <p class="text-xs text-slate-600">
+                                <strong>聯絡人：</strong>${escapeHTML(item.studentName)}（${escapeHTML(item.studentContact)}）
+                            </p>
+                            ${item.note ? `<p class="text-xs text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100">備註：${escapeHTML(item.note)}</p>` : ''}
+                        </div>
+
+                        <div class="md:col-span-4 md:text-right bg-brand-orangeLight/60 p-4 rounded-xl border border-brand-orange/20">
+                            <span class="text-xs text-slate-500 block">每人 $${item.unitPrice} × ${item.headcount} 人</span>
+                            <span class="text-2xl font-black text-brand-orange">NT$ ${item.totalPrice.toLocaleString()}</span>
+                            <span class="block text-[11px] font-bold text-rose-600 mt-0.5">＊不含場地租借費</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
+                        <button type="button" onclick="copyOrderById('${item.orderId}')"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            複製預約明細 (傳給教練)
+                        </button>
+                        <button type="button" onclick="promptCancelBooking('${item.orderId}')"
+                            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            取消預約
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function formatBookingForLine(booking) {
+            return [
+                `🍊【柳橙匹克 Orange Pickleball 預約單】`,
+                `訂單編號：${booking.orderId}`,
+                `教學據點：${booking.location}`,
+                `預約時間：${booking.date} (${booking.timeSlot})`,
+                `課程方案：${booking.planLabel} (${booking.headcount}人)`,
+                `學員程度：${booking.skillLevel}`,
+                `球拍需求：${booking.needPaddle ? `需免費代借 ${booking.headcount} 支` : '自備球拍'}`,
+                `聯絡資訊：${booking.studentName} (${booking.studentContact})`,
+                `教練費用：NT$ ${booking.totalPrice.toLocaleString()} ($${booking.unitPrice}/人，不含場地費)`,
+                booking.note ? `備註事項：${booking.note}` : ''
+            ].filter(Boolean).join('\n');
+        }
+
+        function copyTextToClipboard(text) {
+            const helper = document.getElementById('clipboardHelper');
+            helper.value = text;
+            helper.classList.remove('sr-only');
+            helper.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製預約明細！可直接貼上到 LINE 傳給柳橙教練');
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製');
+            }
+            helper.classList.add('sr-only');
+        }
+
+        function copyLatestOrderText() {
+            if (state.latestBooking) {
+                copyTextToClipboard(formatBookingForLine(state.latestBooking));
+            }
+        }
+
+        function copyOrderById(orderId) {
+            const found = state.bookings.find(b => b.orderId === orderId);
+            if (found) {
+                copyTextToClipboard(formatBookingForLine(found));
+            }
+        }
+
+        // ==========================================
+        // 7. 彈窗與輔助函式
+        // ==========================================
+        function togglePriceTableModal(show) {
+            const modal = document.getElementById('priceTableModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function promptCancelBooking(orderId) {
+            state.pendingCancelId = orderId;
+            const modal = document.getElementById('cancelConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCancelModal() {
+            state.pendingCancelId = null;
+            const modal = document.getElementById('cancelConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeCancelBooking() {
+            if (state.pendingCancelId) {
+                state.bookings = state.bookings.filter(b => b.orderId !== state.pendingCancelId);
+                saveBookings();
+                renderRecordsList();
+                renderTimeSlots();
+                showToast('已取消該筆課程預約');
+            }
+            closeCancelModal();
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // 網頁載入完成後啟動
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

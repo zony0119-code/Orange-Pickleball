@@ -1,0 +1,8 @@
+{
+  "name": "柳橙匹克 Orange Pickleball 線上預約系統",
+  "description": "柳橙匹克 Orange Pickleball 教練課線上預約系統：提供台中、台南、高雄、屏東巡迴教學據點選擇、1～8 人彈性計價試算、時段預約與我的預約紀錄管理。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
